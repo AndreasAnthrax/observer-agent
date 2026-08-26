@@ -1,0 +1,58 @@
+# public_figures.txt — guardrail allowlist for extract_entities.py
+#
+# Entities listed here are PUBLIC figures: their bare names pass the
+# named-private-individual guardrail (they will NOT be dropped from triples/claims).
+# One name per line. Blank lines and #-comments ignored. Case-insensitive.
+# Matching is on the full name AND the surname (last token), so "Vladimir Putin",
+# "Putin", and "President Putin" all pass once "Vladimir Putin" is listed.
+#
+# This is intentionally editable — append heads of state, ministers, central-bank
+# chiefs, major CEOs, etc. as they become relevant. Keep it to genuinely PUBLIC
+# figures; do NOT add private individuals (that would defeat the SOUL guardrail).
+
+# --- Heads of state / government ---
+Vladimir Putin
+Xi Jinping
+Donald Trump
+Joe Biden
+Kamala Harris
+JD Vance
+Volodymyr Zelensky
+Emmanuel Macron
+Olaf Scholz
+Friedrich Merz
+Keir Starmer
+Rishi Sunak
+Narendra Modi
+Benjamin Netanyahu
+Recep Tayyip Erdogan
+Kim Jong Un
+Luiz Inacio Lula da Silva
+Giorgia Meloni
+Justin Trudeau
+Pedro Sanchez
+Anthony Albanese
+Shigeru Ishiba
+Yoon Suk Yeol
+Javier Milei
+Claudia Sheinbaum
+Cyril Ramaphosa
+Mohammed bin Salman
+Ali Khamenei
+Masoud Pezeshkian
+Abdel Fattah el-Sisi
+Ursula von der Leyen
+Antonio Guterres
+Pope Leo
+Pope Francis
+
+# --- Central banks / finance / institutions ---
+Jerome Powell
+Christine Lagarde
+Janet Yellen
+Kazuo Ueda
+
+# --- Other recurrent public figures ---
+Elon Musk
+Jensen Huang
+Sam Altman

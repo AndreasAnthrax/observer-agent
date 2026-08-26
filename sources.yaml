@@ -1,0 +1,50 @@
+# OBSERVER source allow-list — v1 Tier 1 ($0/mo)
+# Per work/proposed/observer-architecture-20260427T230737Z/SOURCES.md
+# RSS + GDELT free tier only. No Selenium. No paid scrapers.
+# Edit only via observer propose-fix add-source-<X> patch flow.
+
+geopol:
+  - name: GDELT 2.1 doc API
+    kind: api
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=domain:reuters.com%20OR%20domain:apnews.com&mode=ArtList&format=rss&maxrecords=20&timespan=24h
+    cadence: per-tick
+    notes: Free tier; no key. Rate limit ~120/min — well under our use.
+
+  - name: Reuters World RSS
+    kind: rss
+    url: http://feeds.reuters.com/Reuters/worldNews
+    cadence: per-tick
+
+  - name: AP News Top Headlines RSS
+    kind: rss
+    url: https://apnews.com/rss
+
+  - name: BBC World RSS
+    kind: rss
+    url: http://feeds.bbci.co.uk/news/world/rss.xml
+
+markets-adjacent:
+  - name: Reuters Business RSS
+    kind: rss
+    url: http://feeds.reuters.com/reuters/businessNews
+
+  - name: Bloomberg Markets via Google News RSS
+    kind: rss
+    url: https://news.google.com/rss/search?q=site%3Abloomberg.com+markets&hl=en-US
+
+  - name: Federal Reserve Press Releases RSS
+    kind: rss
+    url: https://www.federalreserve.gov/feeds/press_all.xml
+
+think-tanks:
+  - name: CSIS RSS
+    kind: rss
+    url: https://www.csis.org/analysis/rss.xml
+
+  - name: Brookings RSS
+    kind: rss
+    url: https://www.brookings.edu/feed/
+
+  - name: Atlantic Council RSS
+    kind: rss
+    url: https://www.atlanticcouncil.org/feed/

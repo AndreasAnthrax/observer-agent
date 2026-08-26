@@ -1,0 +1,25 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Agent runtime state (session DBs, auth profiles, codex-home)
+agent/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Rolling dedupe state / raw candidate pools
+state/
+observer-state.json
+.brief-candidates.json
+openclaw-workspace-state.json
+.openclaw/
+
+# Dev-era HTML smoke tests
+*.html
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

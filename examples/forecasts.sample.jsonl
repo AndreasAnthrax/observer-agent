@@ -1,0 +1,3 @@
+{"id": "f0001", "ts": "", "question": "US-Iran ceasefire holds through June", "prob": 0.62, "resolve_by": "2026-06-30", "evidence": ["tentative 60-day deal reached", "both sides signaling"], "status": "resolved", "outcome": 1}
+{"id": "f0002", "ts": "", "question": "M6+ quake in Pacific ring next 7d", "prob": 0.4, "resolve_by": "2026-06-05", "evidence": ["elevated activity Peru/Indonesia"], "status": "open", "outcome": null}
+{"id": "f0003", "ts": "", "question": "Oil >$90 this week", "prob": 0.25, "resolve_by": "2026-06-02", "evidence": ["Hormuz risk priced in"], "status": "resolved", "outcome": 0}

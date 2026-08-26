@@ -1,0 +1,14 @@
+{
+  "binding": [
+    {
+      "agentId": "observer",
+      "match": {
+        "channel": "discord",
+        "peer": {
+          "kind": "channel",
+          "id": "1509778108822065213"
+        }
+      }
+    }
+  ]
+}

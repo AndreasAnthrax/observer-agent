@@ -1,0 +1,9 @@
+# OBSERVER watchlist — keyword terms Andy cares about
+# Empty default — brief shows "Watchlist: none" until populated.
+# Add terms here when ready (one per line under `terms:`).
+# Example:
+#   terms:
+#     - "Federal Reserve"
+#     - "Polymarket"
+
+terms: []

@@ -1,0 +1,25 @@
+{
+  "id": "observer",
+  "model": {
+    "primary": "openai/gpt-5.5",
+    "fallbacks": [
+      "polyllm/large_ctx",
+      "polyllm/fast",
+      "polyllm/reasoning"
+    ]
+  },
+  "identity": {
+    "name": "OBSERVER",
+    "emoji": "🌍"
+  },
+  "models": {
+    "openai/gpt-5.5": {
+      "agentRuntime": {
+        "id": "codex"
+      }
+    },
+    "polyllm/reasoning": {},
+    "polyllm/fast": {},
+    "polyllm/large_ctx": {}
+  }
+}
