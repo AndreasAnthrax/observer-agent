@@ -1,50 +1,98 @@
-# OBSERVER source allow-list — v1 Tier 1 ($0/mo)
+# OBSERVER source allow-list — v2 Tier 1 ($0/mo)
 # Per work/proposed/observer-architecture-20260427T230737Z/SOURCES.md
-# RSS + GDELT free tier only. No Selenium. No paid scrapers.
+# RSS + free APIs only. No Selenium. No paid scrapers.
 # Edit only via observer propose-fix add-source-<X> patch flow.
+#
+# v2 (2026-08-25) — repaired after audit found 6/10 sources dead.
+#   REMOVED  GDELT 2.1 doc API     — unreachable from this box (curl rc 28 timeout,
+#                                    confirmed at both 10s and 25s). TOOLS.md already
+#                                    documented this; SearXNG `search` covers it.
+#   REPLACED Reuters World         — feeds.reuters.com is a dead domain (curl rc 6, DNS).
+#   REPLACED Reuters Business      — same dead domain.
+#   REPLACED AP News               — apnews.com/rss returns 404 + HTML.
+#   REPLACED Brookings             — /feed/ returns HTTP 200 but zero <item> elements
+#                                    on every variant tried (/feed, /articles/feed/).
+#   FIXED    CSIS                  — /analysis/rss.xml 404'd; root /rss.xml works.
+#   KEPT     BBC, Bloomberg-via-GNews, Fed, Atlantic Council — all verified healthy.
+#            (The prior audit listed Fed as "empty"; it returns 20 items. Audit was stale.)
+#   ADDED    Al Jazeera, Guardian World, ECB, War on the Rocks — restore breadth lost
+#            with GDELT and give each category >1 working source.
+#
+# Google News RSS search is used as the wire-service proxy: the wires killed their
+# public feeds, but `site:<domain>` search returns 100 items and preserves attribution.
+# Item counts below were measured 2026-08-25 with `curl -sL --max-time 10`.
 
 geopol:
-  - name: GDELT 2.1 doc API
-    kind: api
-    url: https://api.gdeltproject.org/api/v2/doc/doc?query=domain:reuters.com%20OR%20domain:apnews.com&mode=ArtList&format=rss&maxrecords=20&timespan=24h
-    cadence: per-tick
-    notes: Free tier; no key. Rate limit ~120/min — well under our use.
-
-  - name: Reuters World RSS
+  - name: Reuters World via Google News RSS
     kind: rss
-    url: http://feeds.reuters.com/Reuters/worldNews
+    url: https://news.google.com/rss/search?q=site%3Areuters.com+world+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen
     cadence: per-tick
+    notes: Replaces dead feeds.reuters.com. ~100 items. Attribute to Reuters, not Google.
 
-  - name: AP News Top Headlines RSS
+  - name: AP World via Google News RSS
     kind: rss
-    url: https://apnews.com/rss
+    url: https://news.google.com/rss/search?q=site%3Aapnews.com+world+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen
+    cadence: per-tick
+    notes: Replaces 404'd apnews.com/rss. ~100 items. Attribute to AP.
 
   - name: BBC World RSS
     kind: rss
     url: http://feeds.bbci.co.uk/news/world/rss.xml
+    cadence: per-tick
+    notes: Healthy, ~29 items. Native feed — preferred over any proxy.
+
+  - name: Al Jazeera All RSS
+    kind: rss
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    cadence: per-tick
+    notes: Added v2. ~25 items. Non-Western desk — useful counterweight on MENA/Global South.
+
+  - name: Guardian World RSS
+    kind: rss
+    url: https://www.theguardian.com/world/rss
+    cadence: per-tick
+    notes: Added v2. ~45 items. Native feed, no key.
 
 markets-adjacent:
-  - name: Reuters Business RSS
+  - name: Reuters Business via Google News RSS
     kind: rss
-    url: http://feeds.reuters.com/reuters/businessNews
+    url: https://news.google.com/rss/search?q=site%3Areuters.com+markets+OR+business+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen
+    cadence: per-tick
+    notes: Replaces dead feeds.reuters.com business feed. ~100 items.
 
   - name: Bloomberg Markets via Google News RSS
     kind: rss
-    url: https://news.google.com/rss/search?q=site%3Abloomberg.com+markets&hl=en-US
+    url: https://news.google.com/rss/search?q=site%3Abloomberg.com+markets+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen
+    cadence: per-tick
+    notes: Healthy, ~100 items. v2 added when%3A1d to bound the window.
 
   - name: Federal Reserve Press Releases RSS
     kind: rss
     url: https://www.federalreserve.gov/feeds/press_all.xml
+    cadence: per-tick
+    notes: Healthy, ~20 items. Primary source — outranks commentary.
+
+  - name: ECB Press RSS
+    kind: rss
+    url: https://www.ecb.europa.eu/rss/press.html
+    cadence: per-tick
+    notes: Added v2. ~15 items. Primary source, euro-area counterpart to the Fed.
 
 think-tanks:
   - name: CSIS RSS
     kind: rss
-    url: https://www.csis.org/analysis/rss.xml
-
-  - name: Brookings RSS
-    kind: rss
-    url: https://www.brookings.edu/feed/
+    url: https://www.csis.org/rss.xml
+    cadence: per-tick
+    notes: v2 URL fix — /analysis/rss.xml now 404s. ~10 items.
 
   - name: Atlantic Council RSS
     kind: rss
     url: https://www.atlanticcouncil.org/feed/
+    cadence: per-tick
+    notes: Healthy, ~100 items.
+
+  - name: War on the Rocks RSS
+    kind: rss
+    url: https://warontherocks.com/feed/
+    cadence: per-tick
+    notes: Added v2, replaces Brookings. ~100 items. Defense/strategy analysis.

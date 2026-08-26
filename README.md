@@ -365,24 +365,37 @@ A refusal is a **correct outcome** — the agent is instructed to report it, not
 
 Found in a source audit on 2026-08-25. Listed worst-first.
 
-### 🔴 `tools/forecast.py` has no lookahead guard
+### ✅ FIXED — `tools/forecast.py` lookahead guard
 
-It never imports `datetime` or `time`. `--ts` is agent-supplied and defaults to `""` — and **all live records have `"ts": ""`**. Nothing compares `ts` to `resolve_by`, and `resolve()` accepts any outcome for any id at any time. A forecast can be recorded *after* the event resolved and still count toward the Brier score.
+*Was:* the file never imported `datetime`. `--ts` was caller-supplied and defaulted to `""`, **all live records had `"ts": ""`**, nothing compared `ts` to `resolve_by`, and `resolve()` accepted any outcome for any id at any time. A forecast could be recorded *after* the event resolved and still count toward the Brier score — the same hole the polymarket-bot scribe was built to close.
 
-This is exactly the hole that the polymarket-bot scribe was built to close. This file is an **ungoverned decoy** left behind by that migration — it should be retired or pointed at `observer_scribe.py`.
+*Now (v2):*
+- `ts` is stamped from the system clock at write time and cannot be forged.
+- Recording after `resolve_by` has passed is refused with **`O_PAST_DEADLINE`**.
+- Explicit backfill requires `--backfill-reason`, else **`O_UNJUSTIFIED_BACKFILL`**; backfilled rows are marked permanently and never scored.
+- `taint()` mirrors `_tainted()` in `brier_loop.py` — rows with no timestamp, backfilled, or `ts > resolve_by` are excluded from the Brier score and reported under `excluded_tainted`.
+- `resolve()` refuses **`O_DUPLICATE_ID`** and **`O_ALREADY_RESOLVED`** instead of silently mutating every match.
+- Ledger path overridable via `OBSERVER_FORECAST_LEDGER` for testing.
 
-### 🔴 7 of 10 sources are failing
+Effect on the existing ledger: `calibration` now reports `brier_score: null` with `excluded_tainted: {no_timestamp: 2}`, instead of the meaningless **0.103** it previously computed over untimestamped rows.
 
-Per `state/observer-state.json.last_caveats`:
+### ✅ FIXED — dead sources (was 6 of 10 failing)
 
-| Source | Failure |
-|---|---|
-| Reuters World, Reuters Business | `curl rc 6` — `feeds.reuters.com` is a dead domain |
-| GDELT | timeout |
-| AP, CSIS, Brookings | return HTML instead of RSS |
-| Fed | empty |
+`sources.yaml` v2. All 12 sources verified returning items on 2026-08-25:
 
-Only **BBC, Bloomberg-via-Google-News, Atlantic Council** produce items. The last pull's 98 candidates were 71 / 23 / 4 from those three. The daily brief is running on ~30% of its declared inputs.
+| Action | Source | Reason |
+|---|---|---|
+| Removed | GDELT 2.1 | `curl rc 28` timeout at both 10s and 25s — unreachable from this box |
+| Replaced | Reuters World / Business | `feeds.reuters.com` is a dead domain (`curl rc 6`, DNS) → Google News `site:reuters.com` |
+| Replaced | AP News | `apnews.com/rss` 404s → Google News `site:apnews.com` |
+| Replaced | Brookings | HTTP 200 but zero `<item>` on every variant → War on the Rocks |
+| Fixed | CSIS | `/analysis/rss.xml` 404s → root `/rss.xml` |
+| Added | Al Jazeera, Guardian World, ECB | Restore breadth lost with GDELT |
+| Kept | BBC, Bloomberg-via-GNews, Fed, Atlantic Council | Verified healthy |
+
+Correction to the original audit: it listed **Fed as "empty"** — it actually returns 20 items and always did. It also implied Google News RSS was degraded to 1 item; that was a miscount (single-line XML counted as one line, not one item). GNews returns ~100.
+
+Every category now has more than one working source, so no single failure blanks a section.
 
 ### 🟡 Empty watchlist
 
